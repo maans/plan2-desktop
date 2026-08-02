@@ -35,6 +35,10 @@
       <string>Backup-, forløbs- eller ressourcepakke fra Plan 2.0</string>
       <key>UTTypeIconFile</key>
       <string>plan2-document.icns</string>
+      <key>UTTypeIconFiles</key>
+      <array>
+        <string>plan2-document.icns</string>
+      </array>
       <key>UTTypeIdentifier</key>
       <string>com.mansmartensson.plan2.package</string>
       <key>UTTypeTagSpecification</key>

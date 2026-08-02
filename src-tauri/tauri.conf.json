@@ -37,6 +37,9 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
+    "resources": {
+      "icons/plan2-document.icns": "plan2-document.icns"
+    },
     "fileAssociations": [
       {
         "ext": ["plan2"],

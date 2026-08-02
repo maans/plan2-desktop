@@ -10,7 +10,7 @@
         <string>plan2</string>
       </array>
       <key>CFBundleTypeIconFile</key>
-      <string>icon.icns</string>
+      <string>plan2-document.icns</string>
       <key>CFBundleTypeName</key>
       <string>Plan 2-pakke</string>
       <key>CFBundleTypeRole</key>
@@ -34,7 +34,7 @@
       <key>UTTypeDescription</key>
       <string>Backup-, forløbs- eller ressourcepakke fra Plan 2.0</string>
       <key>UTTypeIconFile</key>
-      <string>icon.icns</string>
+      <string>plan2-document.icns</string>
       <key>UTTypeIdentifier</key>
       <string>com.mansmartensson.plan2.package</string>
       <key>UTTypeTagSpecification</key>

@@ -2,25 +2,34 @@ name: Build Plan 2.0
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - main
   push:
+    branches:
+      - main
     tags:
       - 'plan2-v*'
 
 jobs:
-  build:
-    permissions:
-      contents: write
+  verify:
+    name: Kontrollér ${{ matrix.name }}
+    if: ${{ !startsWith(github.ref, 'refs/tags/plan2-v') }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - platform: macos-latest
+          - name: macOS (Apple Silicon)
+            platform: macos-latest
             args: --target aarch64-apple-darwin
-          - platform: macos-latest
+          - name: macOS (Intel)
+            platform: macos-latest
             args: --target x86_64-apple-darwin
-          - platform: windows-latest
+          - name: Windows
+            platform: windows-latest
             args: ''
-          - platform: ubuntu-22.04
+          - name: Linux
+            platform: ubuntu-22.04
             args: ''
     runs-on: ${{ matrix.platform }}
     steps:
@@ -35,6 +44,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -45,7 +55,59 @@ jobs:
           workspaces: './src-tauri -> target'
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
+
+      - name: Build application
+        env:
+          APPLE_SIGNING_IDENTITY: '-'
+        run: npm run tauri build -- ${{ matrix.args }}
+
+  release:
+    name: Udgiv ${{ matrix.name }}
+    if: startsWith(github.ref, 'refs/tags/plan2-v')
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS (Apple Silicon)
+            platform: macos-latest
+            args: --target aarch64-apple-darwin
+          - name: macOS (Intel)
+            platform: macos-latest
+            args: --target x86_64-apple-darwin
+          - name: Windows
+            platform: windows-latest
+            args: ''
+          - name: Linux
+            platform: ubuntu-22.04
+            args: ''
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux dependencies
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ startsWith(matrix.platform, 'macos') && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - name: Install dependencies
+        run: npm ci
 
       - uses: tauri-apps/tauri-action@v1
         env:
@@ -54,7 +116,10 @@ jobs:
         with:
           tagName: plan2-v__VERSION__
           releaseName: 'Plan 2.0 v__VERSION__'
-          releaseBody: 'Automatisk bygget Plan 2.0-program.'
-          releaseDraft: true
-          prerelease: true
+          releaseBody: |
+            Officiel Plan 2.0-udgivelse til macOS, Windows og Linux.
+
+            Bemærk: macOS-udgaven er endnu ikke notariseret af Apple og kan derfor kræve, at programmet åbnes via højreklik → Åbn første gang.
+          releaseDraft: false
+          prerelease: false
           args: ${{ matrix.args }}

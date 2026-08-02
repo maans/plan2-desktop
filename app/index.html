@@ -78369,3 +78369,42 @@ try{TN.version='0.14.16-universal-resource-picker-baseline';document.title='PLAN
   display:none!important;
 }
 </style>
+<script id="plan2-post-import-navigation-owner">
+(function(TN){
+  'use strict';
+  if(!TN||window.__plan2PostImportNavigationOwner)return;
+  window.__plan2PostImportNavigationOwner=true;
+  const Backup=TN.BackupManager;
+  if(!Backup?.prototype)return;
+
+  const navigateToImport=async(manager,result)=>{
+    const app=manager?.app;
+    const sessionId=String(result?.sessionIds?.[0]||'');
+    if(!app||!sessionId)return;
+    const session=await app.sessionManager?.get?.(sessionId);
+    if(!session)return;
+    const boardId=String(result?.activeBoardId||session.activeBoardId||session.boardIds?.[0]||'')||null;
+    await app.loadSession(sessionId,boardId,{writeRoute:true,replace:true});
+  };
+  const install=method=>{
+    const previous=Backup.prototype[method];
+    if(typeof previous!=='function'||previous.__plan2PostImportNavigationOwner)return;
+    Backup.prototype[method]=async function(...args){
+      const result=await previous.apply(this,args);
+      if(result?.sessionIds?.length){
+        /* Kombinerede Backup+-pakker afslutter ressourcegendannelsen asynkront.
+           Gør den importerede session til sidste autoritative navigation, efter
+           at disse sene importopgaver har fået lov at starte. */
+        setTimeout(()=>navigateToImport(this,result).catch(error=>{
+          console.error('Det importerede forløb kunne ikke åbnes',error);
+          this.app?.toast?.(error?.message||'Forløbet blev importeret, men kunne ikke åbnes');
+        }),350);
+      }
+      return result;
+    };
+    Backup.prototype[method].__plan2PostImportNavigationOwner=true;
+  };
+  install('importNext');
+  install('importLegacy');
+})(window.TavleNext);
+</script>

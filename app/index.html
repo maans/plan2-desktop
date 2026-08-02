@@ -11740,7 +11740,16 @@ window.__TN_PDF_WORKER_SOURCE__="/**\n * @licstart The following is the entire l
     }
     async flushAndVerify({reason='manual'}={}){
       this.commitEditors();await new Promise(resolve=>setTimeout(resolve,0));this.queueActiveState();this.app.updateStatus?.();
-      const session=TN.runtime.activeSession?TN.deepClone(TN.runtime.activeSession):null,board=TN.runtime.activeBoard?TN.deepClone(TN.runtime.activeBoard):null,widgets=(TN.runtime.activeWidgets||[]).map(TN.deepClone);
+      const session=TN.runtime.activeSession?TN.deepClone(TN.runtime.activeSession):null;
+      const liveBoard=TN.runtime.activeBoard?TN.deepClone(TN.runtime.activeBoard):null;
+      /* Den kompakte visning gemmer desktop-kameraet i stedet for den midlertidige
+         mobile zoom/pan. Sammenlign med præcis den normaliserede tavle, som
+         storage-guard'en faktisk skriver, så et korrekt write-back ikke udløser
+         en falsk lagerfejl ved forløbsskift. */
+      const board=liveBoard&&typeof this.app.mobileGuardedBoardValue==='function'
+        ?TN.deepClone(this.app.mobileGuardedBoardValue(liveBoard))
+        :liveBoard;
+      const widgets=(TN.runtime.activeWidgets||[]).map(TN.deepClone);
       try{
         await this.app.storage.flush();
         const marker={key:'plan.storage.lastVerified',sessionId:session?.id||null,boardId:board?.id||null,reason,verifiedAt:TN.now(),nonce:TN.uid('verify')};

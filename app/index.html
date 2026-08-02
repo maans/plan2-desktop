@@ -70217,6 +70217,31 @@ function packageFileName(title,format){return `${safe(title)}${packageFileExtens
 function packageFormatMarkup(){return `<label class="plan2-pb-format"><span><strong>Filformat</strong><small data-format-help></small></span><select data-package-format><option value="zip">ZIP-fil (.zip)</option><option value="plan2">Plan 2-fil (.plan2)</option></select></label>`;}
 function initialisePackageFormat(body){const select=body?.querySelector?.('[data-package-format]');if(!select)return null;select.value=defaultPackageFormat();const help=body.querySelector('[data-format-help]');const paint=()=>{if(help)help.textContent=select.value==='plan2'?'Plan 2-format til det installerede program.':'Kompatibel ZIP-fil til web- og HTML-versionen.';};select.addEventListener('change',paint);paint();return select;}
 
+/* Den eneste platformsejer for gemning af færdigbyggede Plan-pakker.
+   Pakkemotorerne leverer fortsat deres kanoniske Blob; kun destinationen skifter. */
+const Plan2PackageSave=window.Plan2PackageSave=window.Plan2PackageSave||{
+ normalizeName(name,extension){
+  const ext=extension==='zip'?'.zip':'.plan2';
+  const base=String(name||'Plan-pakke').trim().replace(/(?:(?:\.plan2|\.zip))+$/i,'')||'Plan-pakke';
+  return `${base}${ext}`;
+ },
+ async savePackage(prepared,suggestedName,{format='zip',webSave}={}){
+  const extension=format==='plan2'?'plan2':'zip';
+  const filename=this.normalizeName(suggestedName,extension);
+  if(nativePlanRuntime()){
+   const dialog=window.__TAURI__?.dialog,fs=window.__TAURI__?.fs;
+   if(typeof dialog?.save!=='function'||typeof fs?.writeFile!=='function')throw new Error('Tauri-dialog eller filskrivning er ikke tilgængelig');
+   const path=await dialog.save({defaultPath:filename,filters:[{name:extension==='plan2'?'Plan 2-pakke':'ZIP-pakke',extensions:[extension]}]});
+   if(!path)return {status:'cancelled',method:'tauri'};
+   const finalPath=this.normalizeName(path,extension);
+   const bytes=new Uint8Array(await prepared.blob.arrayBuffer());
+   await fs.writeFile(finalPath,bytes);
+   return {status:'saved',method:'tauri',path:finalPath};
+  }
+  return webSave(prepared);
+ }
+};
+
 
 /* Ressourcepakker: brug den eksisterende eksportmotor, men giv den valget fra Pakkebyggeren. */
 const rawResourceExport=App.prototype.exportResourcePackage;
@@ -70392,7 +70417,7 @@ function installModalUpgrade(app){
        const format=body.querySelector('[data-package-format]')?.value||defaultPackageFormat();
        const filename=packageFileName(title,format);
        const renamed=app.fileExporter.prepareBlob(prepared.blob,filename,'application/zip');
-       const result=await savePreparedFromGesture(renamed);
+       const result=await Plan2PackageSave.savePackage(renamed,filename,{format,webSave:savePreparedFromGesture});
        if(result?.status==='cancelled')return false;
        app.toast(result?.method==='share'?'Delingsarket er åbnet':'Ressourcepakken er sendt til lagring');
        return true;
@@ -77475,9 +77500,11 @@ App.prototype.safetyExport=async function(kind,progress){
         if(running||!prepared?.file){this.toast('Pakken forberedes stadig. Vent til knappen hedder “Opret Plan-pakke”.');return false;}
         running=true;
         try{
-          const result=await saveFromGesture(prepared.file);
+          const format=formatSelect?.value||backupDefaultPackageFormat();
+          const result=await window.Plan2PackageSave.savePackage(prepared.file,prepared.file.name,{format,webSave:saveFromGesture});
           if(result?.status==='cancelled')return false;
-          progress?.('Plan-pakken er sendt til lagring.');this.toast(`${info.label} er sendt til Gem i Filer / Del`);
+          progress?.(result?.method==='tauri'?'Plan-pakken er gemt på disk.':'Plan-pakken er sendt til lagring.');
+          this.toast(result?.method==='tauri'?`${info.label} er gemt på disk`:`${info.label} er sendt til Gem i Filer / Del`);
           finish({...result,manifest:prepared.built.manifest,resourceManifest:prepared.built.resourceManifest,prepared:prepared.file});return true;
         }catch(error){console.error(error);const message=error?.message||'Plan-pakken kunne ikke gemmes';progress?.(message);this.toast(message);return false;}
         finally{running=false;}

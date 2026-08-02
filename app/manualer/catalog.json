@@ -1,0 +1,16 @@
+{
+  "type": "plan-manual-catalog",
+  "version": 2,
+  "manuals": [
+    {
+      "id": "plan-2-0-laererens-haandbog",
+      "title": "Plan – Lærerhåndbog",
+      "path": "plan-2-laererhaandbog.pdf",
+      "fallbackUrls": [
+        "https://raw.githubusercontent.com/maans/plan2/main/manualer/plan-2-laererhaandbog.pdf",
+        "https://cdn.jsdelivr.net/gh/maans/plan2@main/manualer/plan-2-laererhaandbog.pdf",
+        "https://plan2.xn--mns-ula.dk/manualer/plan-2-laererhaandbog.pdf"
+      ]
+    }
+  ]
+}

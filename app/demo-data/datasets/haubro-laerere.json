@@ -1,0 +1,230 @@
+{
+  "id": "haubro-laerere",
+  "name": "Haubro · Lærere",
+  "type": "table",
+  "columns": [
+    "Initialer",
+    "Fornavn",
+    "Efternavn",
+    "Fulde navn",
+    "E-mail",
+    "Arbejdstelefon",
+    "Fiktiv skole"
+  ],
+  "rows": [
+    [
+      "AC",
+      "Anders",
+      "Christensen",
+      "Anders Christensen",
+      "ac@demo-skole.example",
+      "+45 00 59 79",
+      "Haubro Efterskole"
+    ],
+    [
+      "AN",
+      "Anne",
+      "Nørgaard",
+      "Anne Nørgaard",
+      "an@demo-skole.example",
+      "+45 00 66 90",
+      "Haubro Efterskole"
+    ],
+    [
+      "BC",
+      "Birgitte",
+      "Clausen",
+      "Birgitte Clausen",
+      "bc@demo-skole.example",
+      "+45 00 73 01",
+      "Haubro Efterskole"
+    ],
+    [
+      "BK",
+      "Bjarne",
+      "Knudsen",
+      "Bjarne Knudsen",
+      "bk@demo-skole.example",
+      "+45 00 80 12",
+      "Haubro Efterskole"
+    ],
+    [
+      "BT",
+      "Bo",
+      "Thomsen",
+      "Bo Thomsen",
+      "bt@demo-skole.example",
+      "+45 00 87 23",
+      "Haubro Efterskole"
+    ],
+    [
+      "CB",
+      "Camilla",
+      "Bach",
+      "Camilla Bach",
+      "cb@demo-skole.example",
+      "+45 00 94 34",
+      "Haubro Efterskole"
+    ],
+    [
+      "CG",
+      "Christian",
+      "Gade",
+      "Christian Gade",
+      "cg@demo-skole.example",
+      "+45 00 01 45",
+      "Haubro Efterskole"
+    ],
+    [
+      "CK",
+      "Charlotte",
+      "Krogh",
+      "Charlotte Krogh",
+      "ck@demo-skole.example",
+      "+45 00 08 56",
+      "Haubro Efterskole"
+    ],
+    [
+      "GC",
+      "Grethe",
+      "Carlsen",
+      "Grethe Carlsen",
+      "gc@demo-skole.example",
+      "+45 00 15 67",
+      "Haubro Efterskole"
+    ],
+    [
+      "GK",
+      "Gustav",
+      "Kjær",
+      "Gustav Kjær",
+      "gk@demo-skole.example",
+      "+45 00 22 78",
+      "Haubro Efterskole"
+    ],
+    [
+      "KB",
+      "Karen",
+      "Bonde",
+      "Karen Bonde",
+      "kb@demo-skole.example",
+      "+45 00 29 89",
+      "Haubro Efterskole"
+    ],
+    [
+      "KC",
+      "Kasper",
+      "Christensen",
+      "Kasper Christensen",
+      "kc@demo-skole.example",
+      "+45 00 36 00",
+      "Haubro Efterskole"
+    ],
+    [
+      "KG",
+      "Kirsten",
+      "Gundersen",
+      "Kirsten Gundersen",
+      "kg@demo-skole.example",
+      "+45 00 43 11",
+      "Haubro Efterskole"
+    ],
+    [
+      "MC",
+      "Martin",
+      "Clausen",
+      "Martin Clausen",
+      "mc@demo-skole.example",
+      "+45 00 50 22",
+      "Haubro Efterskole"
+    ],
+    [
+      "NA",
+      "Nina",
+      "Andersen",
+      "Nina Andersen",
+      "na@demo-skole.example",
+      "+45 00 57 33",
+      "Haubro Efterskole"
+    ],
+    [
+      "QA",
+      "Qiana",
+      "Ahmed",
+      "Qiana Ahmed",
+      "qa@demo-skole.example",
+      "+45 00 64 44",
+      "Haubro Efterskole"
+    ],
+    [
+      "QC",
+      "Qasim",
+      "Christiansen",
+      "Qasim Christiansen",
+      "qc@demo-skole.example",
+      "+45 00 71 55",
+      "Haubro Efterskole"
+    ],
+    [
+      "QM",
+      "Quentin",
+      "Møller",
+      "Quentin Møller",
+      "qm@demo-skole.example",
+      "+45 00 78 66",
+      "Haubro Efterskole"
+    ],
+    [
+      "TB",
+      "Thomas",
+      "Birk",
+      "Thomas Birk",
+      "tb@demo-skole.example",
+      "+45 00 85 77",
+      "Haubro Efterskole"
+    ],
+    [
+      "TC",
+      "Trine",
+      "Christoffersen",
+      "Trine Christoffersen",
+      "tc@demo-skole.example",
+      "+45 00 92 88",
+      "Haubro Efterskole"
+    ],
+    [
+      "TW",
+      "Tobias",
+      "Winther",
+      "Tobias Winther",
+      "tw@demo-skole.example",
+      "+45 00 99 99",
+      "Haubro Efterskole"
+    ],
+    [
+      "WC",
+      "William",
+      "Christensen",
+      "William Christensen",
+      "wc@demo-skole.example",
+      "+45 00 06 10",
+      "Haubro Efterskole"
+    ],
+    [
+      "WT",
+      "Winnie",
+      "Thorsen",
+      "Winnie Thorsen",
+      "wt@demo-skole.example",
+      "+45 00 13 21",
+      "Haubro Efterskole"
+    ]
+  ],
+  "meta": {
+    "demoDataId": "haubro-laerere",
+    "school": "Haubro Efterskole",
+    "fictional": true,
+    "description": "Fiktivt lærerkatalog med initialer, navne og skolemail.",
+    "schoolYear": "2026/27"
+  }
+}

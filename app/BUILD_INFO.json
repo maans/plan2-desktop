@@ -1,0 +1,40 @@
+{
+  "product": "Plan 2.0",
+  "release": "Guides v78",
+  "createdAt": "2026-07-18T17:46:32.536776+00:00",
+  "purpose": "Selvstændig onboarding og Haubro-migration i biblioteket",
+  "overwriteOrAdd": [
+    "index.html",
+    "catalog.json",
+    "plan-library/catalog.json",
+    "plan-library/dansk/dansk-2026-27/forloeb.json",
+    "plan-library/guides/kom-godt-i-gang/forloeb.json",
+    "plan-library/guides/kom-godt-i-gang/README.md",
+    "plan-library/guides/haubro-migration/forloeb.json",
+    "plan-library/guides/haubro-migration/README.md",
+    "BUILD_INFO.json",
+    "CHANGELOG.md"
+  ],
+  "validation": {
+    "haubroSessions": 7,
+    "onboarding": {
+      "sessions": 1,
+      "boards": 8,
+      "widgets": 8,
+      "datasets": 0,
+      "media": 0
+    },
+    "migration": {
+      "sessions": 1,
+      "boards": 8,
+      "widgets": 8,
+      "datasets": 0,
+      "media": 0
+    }
+  },
+  "changes": [
+    "Præsentationstilstand aktiveres ved loadSession for guides.",
+    "Direkte og fungerende sletning af aktuelt guideforløb.",
+    "Synlig v78-markering i guidefooter."
+  ]
+}

@@ -40,6 +40,9 @@
     "resources": {
       "icons/plan2-document.icns": "plan2-document.icns"
     },
+    "macOS": {
+      "signingIdentity": "-"
+    },
     "fileAssociations": [
       {
         "ext": ["plan2"],

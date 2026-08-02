@@ -92,6 +92,56 @@
 #tnModalRoot>.tn-modal-layer{z-index:1000;}
 #tnModalRoot>.tn-modal-layer:nth-last-child(1){z-index:1100;}
 </style>
+<script id="plan2-tauri-open-package-bridge">
+(function(){
+  'use strict';
+  if(window.__plan2TauriOpenPackageBridge)return;
+  const tauri=window.__TAURI__;
+  if(!tauri?.core?.invoke||!tauri?.event?.listen)return;
+  window.__plan2TauriOpenPackageBridge=true;
+  let draining=false;
+
+  const appInstance=()=>window.TavleNext?.runtime?.app||window.tavleNextApp;
+  const waitForApp=()=>new Promise((resolve,reject)=>{
+    const started=Date.now();
+    const timer=setInterval(()=>{
+      const app=appInstance();
+      if(app&&typeof app.handleFiles==='function'){
+        clearInterval(timer);
+        resolve(app);
+      }else if(Date.now()-started>30000){
+        clearInterval(timer);
+        reject(new Error('Plan blev ikke klar til at åbne pakken'));
+      }
+    },100);
+  });
+  const filenameFromPath=path=>{
+    const leaf=String(path||'').split(/[\\/]/).pop()||'Plan-pakke.plan2';
+    try{return decodeURIComponent(leaf);}catch(_error){return leaf;}
+  };
+  const drain=async()=>{
+    if(draining)return;
+    draining=true;
+    try{
+      const paths=await tauri.core.invoke('take_opened_package_paths');
+      if(!Array.isArray(paths)||!paths.length)return;
+      const app=await waitForApp();
+      for(const path of paths){
+        const bytes=await tauri.core.invoke('read_opened_package',{path});
+        const file=new File([bytes],filenameFromPath(path),{type:'application/zip'});
+        await app.handleFiles([file]);
+      }
+    }catch(error){
+      console.error('Plan-pakken kunne ikke åbnes fra Finder',error);
+      appInstance()?.toast?.(error?.message||'Plan-pakken kunne ikke åbnes');
+    }finally{draining=false;}
+  };
+
+  tauri.event.listen('plan2://packages-opened',drain).then(drain).catch(error=>{
+    console.error('Kunne ikke starte Plans filåbning',error);
+  });
+})();
+</script>
 <script id="plan-v57-conversation-identity-dedupe">
 ((TN)=>{
   const Conversation=TN?.runtime?.app?.subjectConversations?.constructor;

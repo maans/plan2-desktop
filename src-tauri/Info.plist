@@ -23,5 +23,30 @@
       </array>
     </dict>
   </array>
+  <key>UTExportedTypeDeclarations</key>
+  <array>
+    <dict>
+      <key>UTTypeConformsTo</key>
+      <array>
+        <string>public.data</string>
+        <string>public.archive</string>
+      </array>
+      <key>UTTypeDescription</key>
+      <string>Backup-, forløbs- eller ressourcepakke fra Plan 2.0</string>
+      <key>UTTypeIconFile</key>
+      <string>icon.icns</string>
+      <key>UTTypeIdentifier</key>
+      <string>com.mansmartensson.plan2.package</string>
+      <key>UTTypeTagSpecification</key>
+      <dict>
+        <key>public.filename-extension</key>
+        <array>
+          <string>plan2</string>
+        </array>
+        <key>public.mime-type</key>
+        <string>application/vnd.plan2.package</string>
+      </dict>
+    </dict>
+  </array>
 </dict>
 </plist>

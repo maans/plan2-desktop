@@ -92,6 +92,56 @@
 #tnModalRoot>.tn-modal-layer{z-index:1000;}
 #tnModalRoot>.tn-modal-layer:nth-last-child(1){z-index:1100;}
 </style>
+<script id="plan2-tauri-open-package-bridge">
+(function(){
+  'use strict';
+  if(window.__plan2TauriOpenPackageBridge)return;
+  const tauri=window.__TAURI__;
+  if(!tauri?.core?.invoke||!tauri?.event?.listen)return;
+  window.__plan2TauriOpenPackageBridge=true;
+  let draining=false;
+
+  const appInstance=()=>window.TavleNext?.runtime?.app||window.tavleNextApp;
+  const waitForApp=()=>new Promise((resolve,reject)=>{
+    const started=Date.now();
+    const timer=setInterval(()=>{
+      const app=appInstance();
+      if(app&&typeof app.handleFiles==='function'){
+        clearInterval(timer);
+        resolve(app);
+      }else if(Date.now()-started>30000){
+        clearInterval(timer);
+        reject(new Error('Plan blev ikke klar til at åbne pakken'));
+      }
+    },100);
+  });
+  const filenameFromPath=path=>{
+    const leaf=String(path||'').split(/[\\/]/).pop()||'Plan-pakke.plan2';
+    try{return decodeURIComponent(leaf);}catch(_error){return leaf;}
+  };
+  const drain=async()=>{
+    if(draining)return;
+    draining=true;
+    try{
+      const paths=await tauri.core.invoke('take_opened_package_paths');
+      if(!Array.isArray(paths)||!paths.length)return;
+      const app=await waitForApp();
+      for(const path of paths){
+        const bytes=await tauri.core.invoke('read_opened_package',{path});
+        const file=new File([bytes],filenameFromPath(path),{type:'application/zip'});
+        await app.handleFiles([file]);
+      }
+    }catch(error){
+      console.error('Plan-pakken kunne ikke åbnes fra Finder',error);
+      appInstance()?.toast?.(error?.message||'Plan-pakken kunne ikke åbnes');
+    }finally{draining=false;}
+  };
+
+  tauri.event.listen('plan2://packages-opened',drain).then(drain).catch(error=>{
+    console.error('Kunne ikke starte Plans filåbning',error);
+  });
+})();
+</script>
 <script id="plan-v57-conversation-identity-dedupe">
 ((TN)=>{
   const Conversation=TN?.runtime?.app?.subjectConversations?.constructor;
@@ -11690,7 +11740,16 @@ window.__TN_PDF_WORKER_SOURCE__="/**\n * @licstart The following is the entire l
     }
     async flushAndVerify({reason='manual'}={}){
       this.commitEditors();await new Promise(resolve=>setTimeout(resolve,0));this.queueActiveState();this.app.updateStatus?.();
-      const session=TN.runtime.activeSession?TN.deepClone(TN.runtime.activeSession):null,board=TN.runtime.activeBoard?TN.deepClone(TN.runtime.activeBoard):null,widgets=(TN.runtime.activeWidgets||[]).map(TN.deepClone);
+      const session=TN.runtime.activeSession?TN.deepClone(TN.runtime.activeSession):null;
+      const liveBoard=TN.runtime.activeBoard?TN.deepClone(TN.runtime.activeBoard):null;
+      /* Den kompakte visning gemmer desktop-kameraet i stedet for den midlertidige
+         mobile zoom/pan. Sammenlign med præcis den normaliserede tavle, som
+         storage-guard'en faktisk skriver, så et korrekt write-back ikke udløser
+         en falsk lagerfejl ved forløbsskift. */
+      const board=liveBoard&&typeof this.app.mobileGuardedBoardValue==='function'
+        ?TN.deepClone(this.app.mobileGuardedBoardValue(liveBoard))
+        :liveBoard;
+      const widgets=(TN.runtime.activeWidgets||[]).map(TN.deepClone);
       try{
         await this.app.storage.flush();
         const marker={key:'plan.storage.lastVerified',sessionId:session?.id||null,boardId:board?.id||null,reason,verifiedAt:TN.now(),nonce:TN.uid('verify')};
@@ -57451,11 +57510,16 @@ App.prototype.exportResourcePackage=async function(mode='session',selectedResour
   const fileName=basename(ref?.fileName||ref?.name||ref?.file||'');
   const candidates=[];
   const add=value=>{value=clean(value);if(value&&!candidates.includes(value))candidates.push(value)};
-  add(ref?.url);add(ref?.src);add(ref?.href);add(ref?.openUrl);add(ref?.rawUrl);
+  /* Prioritér altid bytes, der allerede er lokale. Desktop-pakken indeholder
+     demo-data/elevbilleder, så eksport må ikke vente på 150 netværkskald. */
+  add(ref?.dataUrl);
+  if(fileName){try{add(new URL(`demo-data/elevbilleder/${encodeURIComponent(fileName)}`,document.baseURI).href)}catch(_){ }}
   if(ref?.mediaId){
    const media=await this.mediaManager.get(ref.mediaId).catch(()=>null);
+   add(media?.dataUrl);add(media?.originalDataUrl);
    add(media?.url);add(media?.src);
   }
+  add(ref?.url);add(ref?.src);add(ref?.href);add(ref?.openUrl);add(ref?.rawUrl);
   if(window.TavleNext?.AssetResolver?.resolve){
    try{
     const resolved=await window.TavleNext.AssetResolver.resolve(this,{mediaId:ref?.mediaId||'',fileName,name:fileName,sourceDatasetId:dataset?.id||''},{placeholder:false,defaultFolder:'demo-data/elevbilleder'});
@@ -57463,7 +57527,6 @@ App.prototype.exportResourcePackage=async function(mode='session',selectedResour
    }catch(_){ }
   }
   if(fileName){
-   try{add(new URL(`demo-data/elevbilleder/${encodeURIComponent(fileName)}`,document.baseURI).href)}catch(_){ }
    add(`https://plan2.xn--mns-ula.dk/demo-data/elevbilleder/${encodeURIComponent(fileName)}`);
    add(`https://raw.githubusercontent.com/maans/plan2/main/demo-data/elevbilleder/${encodeURIComponent(fileName)}`);
   }
@@ -70217,6 +70280,31 @@ function packageFileName(title,format){return `${safe(title)}${packageFileExtens
 function packageFormatMarkup(){return `<label class="plan2-pb-format"><span><strong>Filformat</strong><small data-format-help></small></span><select data-package-format><option value="zip">ZIP-fil (.zip)</option><option value="plan2">Plan 2-fil (.plan2)</option></select></label>`;}
 function initialisePackageFormat(body){const select=body?.querySelector?.('[data-package-format]');if(!select)return null;select.value=defaultPackageFormat();const help=body.querySelector('[data-format-help]');const paint=()=>{if(help)help.textContent=select.value==='plan2'?'Plan 2-format til det installerede program.':'Kompatibel ZIP-fil til web- og HTML-versionen.';};select.addEventListener('change',paint);paint();return select;}
 
+/* Den eneste platformsejer for gemning af færdigbyggede Plan-pakker.
+   Pakkemotorerne leverer fortsat deres kanoniske Blob; kun destinationen skifter. */
+const Plan2PackageSave=window.Plan2PackageSave=window.Plan2PackageSave||{
+ normalizeName(name,extension){
+  const ext=extension==='zip'?'.zip':'.plan2';
+  const base=String(name||'Plan-pakke').trim().replace(/(?:(?:\.plan2|\.zip))+$/i,'')||'Plan-pakke';
+  return `${base}${ext}`;
+ },
+ async savePackage(prepared,suggestedName,{format='zip',webSave}={}){
+  const extension=format==='plan2'?'plan2':'zip';
+  const filename=this.normalizeName(suggestedName,extension);
+  if(nativePlanRuntime()){
+   const dialog=window.__TAURI__?.dialog,fs=window.__TAURI__?.fs;
+   if(typeof dialog?.save!=='function'||typeof fs?.writeFile!=='function')throw new Error('Tauri-dialog eller filskrivning er ikke tilgængelig');
+   const path=await dialog.save({defaultPath:filename,filters:[{name:extension==='plan2'?'Plan 2-pakke':'ZIP-pakke',extensions:[extension]}]});
+   if(!path)return {status:'cancelled',method:'tauri'};
+   const finalPath=this.normalizeName(path,extension);
+   const bytes=new Uint8Array(await prepared.blob.arrayBuffer());
+   await fs.writeFile(finalPath,bytes);
+   return {status:'saved',method:'tauri',path:finalPath};
+  }
+  return webSave(prepared);
+ }
+};
+
 
 /* Ressourcepakker: brug den eksisterende eksportmotor, men giv den valget fra Pakkebyggeren. */
 const rawResourceExport=App.prototype.exportResourcePackage;
@@ -70392,7 +70480,7 @@ function installModalUpgrade(app){
        const format=body.querySelector('[data-package-format]')?.value||defaultPackageFormat();
        const filename=packageFileName(title,format);
        const renamed=app.fileExporter.prepareBlob(prepared.blob,filename,'application/zip');
-       const result=await savePreparedFromGesture(renamed);
+       const result=await Plan2PackageSave.savePackage(renamed,filename,{format,webSave:savePreparedFromGesture});
        if(result?.status==='cancelled')return false;
        app.toast(result?.method==='share'?'Delingsarket er åbnet':'Ressourcepakken er sendt til lagring');
        return true;
@@ -77475,9 +77563,11 @@ App.prototype.safetyExport=async function(kind,progress){
         if(running||!prepared?.file){this.toast('Pakken forberedes stadig. Vent til knappen hedder “Opret Plan-pakke”.');return false;}
         running=true;
         try{
-          const result=await saveFromGesture(prepared.file);
+          const format=formatSelect?.value||backupDefaultPackageFormat();
+          const result=await window.Plan2PackageSave.savePackage(prepared.file,prepared.file.name,{format,webSave:saveFromGesture});
           if(result?.status==='cancelled')return false;
-          progress?.('Plan-pakken er sendt til lagring.');this.toast(`${info.label} er sendt til Gem i Filer / Del`);
+          progress?.(result?.method==='tauri'?'Plan-pakken er gemt på disk.':'Plan-pakken er sendt til lagring.');
+          this.toast(result?.method==='tauri'?`${info.label} er gemt på disk`:`${info.label} er sendt til Gem i Filer / Del`);
           finish({...result,manifest:prepared.built.manifest,resourceManifest:prepared.built.resourceManifest,prepared:prepared.file});return true;
         }catch(error){console.error(error);const message=error?.message||'Plan-pakken kunne ikke gemmes';progress?.(message);this.toast(message);return false;}
         finally{running=false;}
@@ -78288,3 +78378,42 @@ try{TN.version='0.14.16-universal-resource-picker-baseline';document.title='PLAN
   display:none!important;
 }
 </style>
+<script id="plan2-post-import-navigation-owner">
+(function(TN){
+  'use strict';
+  if(!TN||window.__plan2PostImportNavigationOwner)return;
+  window.__plan2PostImportNavigationOwner=true;
+  const Backup=TN.BackupManager;
+  if(!Backup?.prototype)return;
+
+  const navigateToImport=async(manager,result)=>{
+    const app=manager?.app;
+    const sessionId=String(result?.sessionIds?.[0]||'');
+    if(!app||!sessionId)return;
+    const session=await app.sessionManager?.get?.(sessionId);
+    if(!session)return;
+    const boardId=String(result?.activeBoardId||session.activeBoardId||session.boardIds?.[0]||'')||null;
+    await app.loadSession(sessionId,boardId,{writeRoute:true,replace:true});
+  };
+  const install=method=>{
+    const previous=Backup.prototype[method];
+    if(typeof previous!=='function'||previous.__plan2PostImportNavigationOwner)return;
+    Backup.prototype[method]=async function(...args){
+      const result=await previous.apply(this,args);
+      if(result?.sessionIds?.length){
+        /* Kombinerede Backup+-pakker afslutter ressourcegendannelsen asynkront.
+           Gør den importerede session til sidste autoritative navigation, efter
+           at disse sene importopgaver har fået lov at starte. */
+        setTimeout(()=>navigateToImport(this,result).catch(error=>{
+          console.error('Det importerede forløb kunne ikke åbnes',error);
+          this.app?.toast?.(error?.message||'Forløbet blev importeret, men kunne ikke åbnes');
+        }),350);
+      }
+      return result;
+    };
+    Backup.prototype[method].__plan2PostImportNavigationOwner=true;
+  };
+  install('importNext');
+  install('importLegacy');
+})(window.TavleNext);
+</script>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDocumentTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleTypeExtensions</key>
+      <array>
+        <string>plan2</string>
+      </array>
+      <key>CFBundleTypeIconFile</key>
+      <string>plan2-document.icns</string>
+      <key>CFBundleTypeName</key>
+      <string>Plan 2-pakke</string>
+      <key>CFBundleTypeRole</key>
+      <string>Editor</string>
+      <key>LSHandlerRank</key>
+      <string>Owner</string>
+      <key>LSItemContentTypes</key>
+      <array>
+        <string>com.mansmartensson.plan2.package</string>
+      </array>
+    </dict>
+  </array>
+  <key>UTExportedTypeDeclarations</key>
+  <array>
+    <dict>
+      <key>UTTypeConformsTo</key>
+      <array>
+        <string>public.data</string>
+        <string>public.archive</string>
+      </array>
+      <key>UTTypeDescription</key>
+      <string>Backup-, forløbs- eller ressourcepakke fra Plan 2.0</string>
+      <key>UTTypeIconFile</key>
+      <string>plan2-document.icns</string>
+      <key>UTTypeIconFiles</key>
+      <array>
+        <string>plan2-document.icns</string>
+      </array>
+      <key>UTTypeIdentifier</key>
+      <string>com.mansmartensson.plan2.package</string>
+      <key>UTTypeTagSpecification</key>
+      <dict>
+        <key>public.filename-extension</key>
+        <array>
+          <string>plan2</string>
+        </array>
+        <key>public.mime-type</key>
+        <string>application/vnd.plan2.package</string>
+      </dict>
+    </dict>
+  </array>
+</dict>
+</plist>
